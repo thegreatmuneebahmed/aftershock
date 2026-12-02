@@ -1,0 +1,50 @@
+name: "Aftershock plan risk"
+description: "Analyse a Terraform plan JSON for blast radius and risk, publish a Markdown report, and fail the check at a severity threshold."
+author: "Syed Muneeb Ahmed"
+branding:
+  icon: "alert-triangle"
+  color: "orange"
+
+inputs:
+  plan:
+    description: "Path to the plan JSON produced by `terraform show -json <planfile>`."
+    required: true
+  fail-on:
+    description: "Lowest severity that fails the step: critical, high, medium, low or none."
+    required: false
+    default: "critical"
+  format:
+    description: "Report format: markdown, text or json."
+    required: false
+    default: "markdown"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build analyzer
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "${{ github.action_path }}"
+        npm ci --no-audit --no-fund --ignore-scripts
+        npm run build:cli
+
+    - name: Analyse plan
+      shell: bash
+      env:
+        PLAN_PATH: ${{ inputs.plan }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        FORMAT: ${{ inputs.format }}
+      run: |
+        set -euo pipefail
+        report="$(mktemp)"
+        set +e
+        node "${{ github.action_path }}/dist/cli/aftershock.mjs" "$PLAN_PATH" \
+          --format "$FORMAT" --fail-on "$FAIL_ON" > "$report"
+        status=$?
+        set -e
+        cat "$report"
+        if [ "$FORMAT" = "markdown" ] || [ "$FORMAT" = "text" ]; then
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$status"

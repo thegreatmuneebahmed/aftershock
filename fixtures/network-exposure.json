@@ -1,0 +1,190 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.9.8",
+  "timestamp": "2026-11-29T18:40:05Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "resource_changes": [
+    {
+      "address": "aws_security_group.api",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "api",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "name": "checkout-api",
+          "ingress": [
+            {
+              "from_port": 443,
+              "to_port": 443,
+              "protocol": "tcp",
+              "cidr_blocks": ["10.0.0.0/8"],
+              "ipv6_cidr_blocks": []
+            }
+          ]
+        },
+        "after": {
+          "name": "checkout-api",
+          "ingress": [
+            {
+              "from_port": 443,
+              "to_port": 443,
+              "protocol": "tcp",
+              "cidr_blocks": ["10.0.0.0/8"],
+              "ipv6_cidr_blocks": []
+            },
+            {
+              "from_port": 22,
+              "to_port": 22,
+              "protocol": "tcp",
+              "cidr_blocks": ["0.0.0.0/0"],
+              "ipv6_cidr_blocks": []
+            },
+            {
+              "from_port": 443,
+              "to_port": 443,
+              "protocol": "tcp",
+              "cidr_blocks": ["0.0.0.0/0"],
+              "ipv6_cidr_blocks": []
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_instance.api",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "api",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "ami": "ami-0a1b2c3d4e5f60718",
+          "instance_type": "t3.small",
+          "associate_public_ip_address": true,
+          "vpc_security_group_ids": ["sg-0a1b2c3d"],
+          "tags": { "Environment": "prod", "Owner": "platform" }
+        },
+        "after_unknown": { "id": true, "public_ip": true },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_s3_bucket_acl.logs",
+      "mode": "managed",
+      "type": "aws_s3_bucket_acl",
+      "name": "logs",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "bucket": "checkout-logs-2026",
+          "acl": "public-read"
+        },
+        "after_unknown": { "id": true },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_s3_bucket.logs",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "logs",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": { "bucket": "checkout-logs-2026" },
+        "after": { "bucket": "checkout-logs-2026" },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_route53_record.api",
+      "mode": "managed",
+      "type": "aws_route53_record",
+      "name": "api",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": { "name": "api.checkout.example", "type": "A", "records": ["203.0.113.10"] },
+        "after": { "name": "api.checkout.example", "type": "A", "records": ["203.0.113.10"] },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "configuration": {
+    "provider_config": {
+      "aws": { "name": "aws", "full_name": "registry.terraform.io/hashicorp/aws" }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_security_group.api",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "api",
+          "provider_config_key": "aws",
+          "expressions": { "name": { "constant_value": "checkout-api" } }
+        },
+        {
+          "address": "aws_s3_bucket.logs",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "logs",
+          "provider_config_key": "aws",
+          "expressions": { "bucket": { "constant_value": "checkout-logs-2026" } }
+        },
+        {
+          "address": "aws_s3_bucket_acl.logs",
+          "mode": "managed",
+          "type": "aws_s3_bucket_acl",
+          "name": "logs",
+          "provider_config_key": "aws",
+          "expressions": {
+            "bucket": { "references": ["aws_s3_bucket.logs.id"] },
+            "acl": { "constant_value": "public-read" }
+          }
+        },
+        {
+          "address": "aws_instance.api",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "api",
+          "provider_config_key": "aws",
+          "expressions": {
+            "ami": { "references": ["var.ami"] },
+            "vpc_security_group_ids": { "references": ["aws_security_group.api.id"] }
+          }
+        },
+        {
+          "address": "aws_route53_record.api",
+          "mode": "managed",
+          "type": "aws_route53_record",
+          "name": "api",
+          "provider_config_key": "aws",
+          "expressions": {
+            "name": { "constant_value": "api.checkout.example" },
+            "records": { "references": ["aws_instance.api.public_ip"] }
+          }
+        }
+      ]
+    }
+  },
+  "output_changes": {},
+  "resource_drift": []
+}

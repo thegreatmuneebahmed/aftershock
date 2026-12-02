@@ -1,0 +1,180 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.9.8",
+  "timestamp": "2026-11-28T09:14:22Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "resource_changes": [
+    {
+      "address": "aws_db_instance.main",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "main",
+      "provider_name": "aws",
+      "action_reason": "replace_because_cannot_update",
+      "change": {
+        "actions": ["delete", "create"],
+        "before": {
+          "identifier": "orders-prod",
+          "engine": "postgres",
+          "engine_version": "15.4",
+          "instance_class": "db.r6g.large",
+          "multi_az": true,
+          "publicly_accessible": false,
+          "storage_encrypted": true,
+          "backup_retention_period": 14,
+          "deletion_protection": true,
+          "db_subnet_group_name": "orders-private",
+          "vpc_security_group_ids": ["sg-0a1b2c3d"],
+          "tags": { "Environment": "prod", "Owner": "data-platform" }
+        },
+        "after": {
+          "identifier": "orders-prod",
+          "engine": "postgres",
+          "engine_version": "16.2",
+          "instance_class": "db.r6g.large",
+          "multi_az": true,
+          "publicly_accessible": true,
+          "storage_encrypted": true,
+          "backup_retention_period": 14,
+          "deletion_protection": true,
+          "db_subnet_group_name": "orders-private",
+          "vpc_security_group_ids": ["sg-0a1b2c3d"],
+          "tags": { "Environment": "prod", "Owner": "data-platform" }
+        },
+        "after_unknown": { "arn": true, "endpoint": true, "address": true },
+        "before_sensitive": { "password": true },
+        "after_sensitive": { "password": true },
+        "replace_paths": [["engine_version"]]
+      }
+    },
+    {
+      "address": "aws_db_subnet_group.main",
+      "mode": "managed",
+      "type": "aws_db_subnet_group",
+      "name": "main",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": { "name": "orders-private", "subnet_ids": ["subnet-0a1", "subnet-0b2"] },
+        "after": { "name": "orders-private", "subnet_ids": ["subnet-0a1", "subnet-0b2"] },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_security_group.db",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "db",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": { "name": "orders-db" },
+        "after": { "name": "orders-db" },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_route53_record.db",
+      "mode": "managed",
+      "type": "aws_route53_record",
+      "name": "db",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": { "name": "db.orders.internal", "type": "CNAME", "records": ["orders-prod.abc123.eu-west-1.rds.amazonaws.com"] },
+        "after": { "name": "db.orders.internal", "type": "CNAME", "records": ["orders-prod.abc123.eu-west-1.rds.amazonaws.com"] },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_cloudwatch_metric_alarm.db",
+      "mode": "managed",
+      "type": "aws_cloudwatch_metric_alarm",
+      "name": "db",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": { "alarm_name": "orders-db-cpu", "metric_name": "CPUUtilization" },
+        "after": { "alarm_name": "orders-db-cpu", "metric_name": "CPUUtilization" },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "configuration": {
+    "provider_config": {
+      "aws": { "name": "aws", "full_name": "registry.terraform.io/hashicorp/aws" }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_db_subnet_group.main",
+          "mode": "managed",
+          "type": "aws_db_subnet_group",
+          "name": "main",
+          "provider_config_key": "aws",
+          "expressions": { "name": { "constant_value": "orders-private" } }
+        },
+        {
+          "address": "aws_security_group.db",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "db",
+          "provider_config_key": "aws",
+          "expressions": { "name": { "constant_value": "orders-db" } }
+        },
+        {
+          "address": "aws_db_instance.main",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "main",
+          "provider_config_key": "aws",
+          "expressions": {
+            "identifier": { "constant_value": "orders-prod" },
+            "engine_version": { "references": ["var.engine_version"] },
+            "db_subnet_group_name": { "references": ["aws_db_subnet_group.main.name"] },
+            "vpc_security_group_ids": { "references": ["aws_security_group.db.id"] }
+          }
+        },
+        {
+          "address": "aws_route53_record.db",
+          "mode": "managed",
+          "type": "aws_route53_record",
+          "name": "db",
+          "provider_config_key": "aws",
+          "expressions": {
+            "name": { "constant_value": "db.orders.internal" },
+            "records": { "references": ["aws_db_instance.main.address"] }
+          }
+        },
+        {
+          "address": "aws_cloudwatch_metric_alarm.db",
+          "mode": "managed",
+          "type": "aws_cloudwatch_metric_alarm",
+          "name": "db",
+          "provider_config_key": "aws",
+          "expressions": {
+            "alarm_name": { "constant_value": "orders-db-cpu" },
+            "dimensions": { "references": ["aws_db_instance.main.identifier"] }
+          }
+        }
+      ]
+    }
+  },
+  "output_changes": {
+    "db_endpoint": {
+      "change": { "actions": ["update"], "before": "orders-prod.abc123.eu-west-1.rds.amazonaws.com", "after": "orders-prod.def456.eu-west-1.rds.amazonaws.com" },
+      "sensitive": false
+    }
+  },
+  "resource_drift": []
+}

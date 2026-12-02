@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #06080b;
+  --color-panel: #0b0f15;
+  --color-panel-2: #0f141c;
+  --color-line: #1a2130;
+  --color-line-soft: #141a24;
+  --color-chalk: #e8edf6;
+  --color-fog: #98a2b6;
+  --color-fog-dim: #6a7387;
+  --color-amber: #f5a524;
+  --color-amber-soft: #ffc76b;
+  --color-teal: #34d3c0;
+
+  --color-crit: #ff5d5d;
+  --color-high: #ff9248;
+  --color-med: #f5c542;
+  --color-low: #5aa9e6;
+  --color-info: #8b94a7;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-amber) 40%, transparent);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #080a0e;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #222a38;
+    border-radius: 99px;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .panel {
+    background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
+    border: 1px solid var(--color-line);
+    border-radius: 0.875rem;
+  }
+
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-fog-dim);
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 35%, transparent 78%);
+  }
+
+  .glow-amber {
+    box-shadow:
+      0 0 0 1px rgba(245, 165, 36, 0.18),
+      0 18px 60px -28px rgba(245, 165, 36, 0.5);
+  }
+}

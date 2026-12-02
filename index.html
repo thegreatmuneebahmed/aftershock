@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#06080b" />
+
+    <title>Aftershock — Terraform plan blast radius and risk gate</title>
+    <meta
+      name="description"
+      content="Aftershock analyses a Terraform plan JSON offline and reports what will be destroyed, what will be exposed, and how far the damage reaches. Deterministic rules, no state access, PR-ready output."
+    />
+    <meta name="author" content="Syed Muneeb Ahmed" />
+    <meta name="robots" content="index,follow" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aftershock — know the blast radius before you apply" />
+    <meta
+      property="og:description"
+      content="Offline, deterministic Terraform plan risk analysis. Blast radius from the real dependency graph, 28 rules, PR-ready reports."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/ui/main.tsx"></script>
+  </body>
+</html>

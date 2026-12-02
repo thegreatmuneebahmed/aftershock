@@ -1,0 +1,137 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.9.8",
+  "timestamp": "2026-11-30T07:22:18Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "resource_changes": [
+    {
+      "address": "aws_iam_policy.admin",
+      "mode": "managed",
+      "type": "aws_iam_policy",
+      "name": "admin",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "name": "deploy-admin",
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}",
+          "tags": { "Environment": "prod", "Owner": "platform" }
+        },
+        "after_unknown": { "arn": true, "id": true },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_iam_policy.operator",
+      "mode": "managed",
+      "type": "aws_iam_policy",
+      "name": "operator",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "name": "deploy-operator",
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"iam:PassRole\",\"iam:CreatePolicyVersion\",\"s3:GetObject\"],\"Resource\":\"*\"}]}",
+          "tags": { "Environment": "prod", "Owner": "platform" }
+        },
+        "after_unknown": { "arn": true, "id": true },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_iam_access_key.deploy",
+      "mode": "managed",
+      "type": "aws_iam_access_key",
+      "name": "deploy",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": { "user": "deploy-bot" },
+        "after_unknown": { "id": true, "secret": true },
+        "before_sensitive": {},
+        "after_sensitive": { "secret": true }
+      }
+    },
+    {
+      "address": "aws_iam_role.app",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "app",
+      "provider_name": "aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": { "name": "checkout-app" },
+        "after": { "name": "checkout-app" },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "configuration": {
+    "provider_config": {
+      "aws": { "name": "aws", "full_name": "registry.terraform.io/hashicorp/aws" }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_iam_policy.admin",
+          "mode": "managed",
+          "type": "aws_iam_policy",
+          "name": "admin",
+          "provider_config_key": "aws",
+          "expressions": { "name": { "constant_value": "deploy-admin" } }
+        },
+        {
+          "address": "aws_iam_policy.operator",
+          "mode": "managed",
+          "type": "aws_iam_policy",
+          "name": "operator",
+          "provider_config_key": "aws",
+          "expressions": { "name": { "constant_value": "deploy-operator" } }
+        },
+        {
+          "address": "aws_iam_access_key.deploy",
+          "mode": "managed",
+          "type": "aws_iam_access_key",
+          "name": "deploy",
+          "provider_config_key": "aws",
+          "expressions": { "user": { "constant_value": "deploy-bot" } }
+        },
+        {
+          "address": "aws_iam_role_policy_attachment.app",
+          "mode": "managed",
+          "type": "aws_iam_role_policy_attachment",
+          "name": "app",
+          "provider_config_key": "aws",
+          "expressions": {
+            "role": { "references": ["aws_iam_role.app.name"] },
+            "policy_arn": { "references": ["aws_iam_policy.admin.arn"] }
+          }
+        },
+        {
+          "address": "aws_iam_role.app",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "app",
+          "provider_config_key": "aws",
+          "expressions": { "name": { "constant_value": "checkout-app" } }
+        }
+      ]
+    }
+  },
+  "output_changes": {
+    "deploy_key": {
+      "change": { "actions": ["create"], "before": null, "after": "AKIAIOSFODNN7EXAMPLE" },
+      "sensitive": false
+    }
+  },
+  "resource_drift": []
+}
