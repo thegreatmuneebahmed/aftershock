@@ -6,6 +6,9 @@
 [![CodeQL](https://github.com/thegreatmuneebahmed/aftershock/actions/workflows/codeql.yml/badge.svg)](https://github.com/thegreatmuneebahmed/aftershock/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f5a524.svg)](LICENSE)
 
+**Live analyzer:** <https://aftershock-gqoe34.freebuff.site> ·
+**Preview:** <https://aftershock-gqoe34-preview.freebuff.site>
+
 Aftershock reads the JSON you already produce with `terraform show -json` and answers the
 question a plan diff does not: **what does this change actually put at risk?**
 

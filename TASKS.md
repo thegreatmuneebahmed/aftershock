@@ -42,8 +42,10 @@ Status legend: **DONE** · **PARTIAL** · **PENDING** · **BLOCKED**
 |---|---|---|
 | Git repository with meaningful commits | DONE | See repository history |
 | CI pipeline | DONE | `.github/workflows/ci.yml` |
-| Push to GitHub | DONE | `thegreatmuneebahmed/aftershock` |
-| Preview deployment | DONE | Cloudflare Workers static assets via Freebuff Sites |
+| Push to GitHub | DONE | `thegreatmuneebahmed/aftershock`; CI and CodeQL both green |
+| Preview deployment | DONE | https://aftershock-gqoe34-preview.freebuff.site |
+| Production deployment | DONE | https://aftershock-gqoe34.freebuff.site |
+| Live application verification | DONE | Rendered page, asset content types, no console errors, sample analysis produced the same verdict as the CLI (71/100, 4 findings, 1 downstream) |
 | Custom domain | PENDING | No domain authorised for this project |
 | npm publication | PENDING | Deliberately not published; needs an npm token and an owner decision |
 
