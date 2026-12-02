@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: CLI smoke test — blocking plan
+        run: |
+          set +e
+          node dist/cli/aftershock.mjs fixtures/database-replace.json --format markdown > report.md
+          status=$?
+          set -e
+          test "$status" -eq 1
+          grep -q "DATA-001" report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: CLI smoke test — passing plan
+        run: |
+          node dist/cli/aftershock.mjs fixtures/safe-scaling.json --format json > /dev/null
+
+      - name: CLI smoke test — invalid input
+        run: |
+          set +e
+          echo '{"values":{}}' | node dist/cli/aftershock.mjs - > /dev/null 2>&1
+          status=$?
+          set -e
+          test "$status" -eq 2
